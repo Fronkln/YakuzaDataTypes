@@ -22,5 +22,6 @@ namespace YakuzaDataTypes.Scenario
         Followup = 34,
         AuthImage = 39,
         StartAnim = 43,
+        AuthName = 46,
     }
 }

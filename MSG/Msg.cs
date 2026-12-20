@@ -162,8 +162,8 @@ namespace YakuzaDataTypes.MSG
                                             case "SetWindowType":
                                                 msgProp = new MsgPropSetWindowType();
                                                 break;
-                                            case "UnknownPropWithString1":
-                                                msgProp = new MsgPropUnknownPropWString();
+                                            case "SpecialCommand":
+                                                msgProp = new MsgPropSpecialCommand();
                                                 break;
                                             case "PlayHAct":
                                                 msgProp = new MsgPropPlayHAct();

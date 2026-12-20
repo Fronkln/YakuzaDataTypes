@@ -77,7 +77,13 @@ namespace YakuzaDataTypes.Scenario
                 case ScenarioPropertyTypeOE.Followup:
                     prop = new ScenarioPropertyFollowup();
                     break;
+                case (ScenarioPropertyTypeOE)30:
+                    prop = new ScenarioPropertyUnknown() { UnreadData = new int[1] { reader.ReadInt32() } };
+                    break;
                 case (ScenarioPropertyTypeOE)36:
+                    prop = new ScenarioPropertyUnknown() { UnreadData = new int[1] { reader.ReadInt32() } };
+                    break;
+                case (ScenarioPropertyTypeOE)38:
                     prop = new ScenarioPropertyUnknown() { UnreadData = new int[1] { reader.ReadInt32() } };
                     break;
                 case ScenarioPropertyTypeOE.PIBArchive:
@@ -97,6 +103,9 @@ namespace YakuzaDataTypes.Scenario
                     break;
                 case ScenarioPropertyTypeOE.Timer:
                     prop = new ScenarioPropertyTimer();
+                    break;
+                case ScenarioPropertyTypeOE.AuthName:
+                    prop = new ScenarioPropertyAuthName();
                     break;
 
             }

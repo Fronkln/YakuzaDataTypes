@@ -11,7 +11,7 @@
         HaveGiftItemBranch = 0x121,
         SetSpeaker = 0x200,
         SpeechPause = 0x209,
-        UnknownPropWithString1 = 0x301,
+        SpecialCommand = 0x301,
         PlayActionSetAnimation = 0x309,
         PlayAnimationRelated = 0x30A,
         SetVisibility = 0x311,

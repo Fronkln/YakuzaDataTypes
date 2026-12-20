@@ -150,7 +150,7 @@
     <Compile Include="MSG\Prop\MsgPropStart.cs" />
     <Compile Include="MSG\Prop\MsgPropTeleportToCoordinate.cs" />
     <Compile Include="MSG\Prop\MsgPropTeleportToEntity.cs" />
-    <Compile Include="MSG\Prop\MsgPropUnknownPropWString.cs" />
+    <Compile Include="MSG\Prop\MsgPropSpecialCommand.cs" />
     <Compile Include="MSG\Prop\MsgPropUnknownPropWString2.cs" />
     <Compile Include="MSG\StringTableIndexed.cs" />
     <Compile Include="PAC\PAC.cs" />
@@ -246,6 +246,7 @@
     <Compile Include="Scenario\Scenario2\Properties\ScenarioProperty9.cs" />
     <Compile Include="Scenario\Scenario2\Properties\ScenarioPropertyAuth.cs" />
     <Compile Include="Scenario\Scenario2\Properties\ScenarioPropertyAuthImage.cs" />
+    <Compile Include="Scenario\Scenario2\Properties\ScenarioPropertyAuthName.cs" />
     <Compile Include="Scenario\Scenario2\Properties\ScenarioPropertyBattleStartAnim.cs" />
     <Compile Include="Scenario\Scenario2\Properties\ScenarioPropertyBGM.cs" />
     <Compile Include="Scenario\Scenario2\Properties\ScenarioPropertyCaption.cs" />
