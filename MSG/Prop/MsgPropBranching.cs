@@ -2,6 +2,7 @@
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropBranching : MsgProp
     {
         public byte Unk1;

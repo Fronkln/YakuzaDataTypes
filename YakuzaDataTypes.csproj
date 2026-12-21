@@ -111,6 +111,7 @@
     <Compile Include="MSG\OOE\MsgOOE.cs" />
     <Compile Include="MSG\MsgPositionData.cs" />
     <Compile Include="MSG\MsgProp.cs" />
+    <Compile Include="MSG\PacMsgPropertyCodec.cs" />
     <Compile Include="MSG\MsgPropTypeUnknown.cs" />
     <Compile Include="MSG\MsgPropTypeY0.cs" />
     <Compile Include="MSG\MsgPropTypeY5.cs" />
@@ -138,6 +139,7 @@
     <Compile Include="MSG\Prop\MsgPropPlayAnimationLoop.cs" />
     <Compile Include="MSG\Prop\MsgPropPlayBGM.cs" />
     <Compile Include="MSG\Prop\MsgPropPlayDialogueSound.cs" />
+    <Compile Include="MSG\Prop\MsgPropTalkVoice.cs" />
     <Compile Include="MSG\Prop\MsgPropPlayerBranch.cs" />
     <Compile Include="MSG\Prop\MsgPropScenarioBranching.cs" />
     <Compile Include="MSG\Prop\MsgPropScreenFadeIn.cs" />

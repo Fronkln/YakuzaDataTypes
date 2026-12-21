@@ -7,6 +7,7 @@ using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropPlayAnimationLoop : MsgProp
     {
         public byte[] Unk1 = new byte[6];

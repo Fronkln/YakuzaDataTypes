@@ -2,6 +2,7 @@
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropSpeechPause : MsgProp
     {
         public ushort PauseLength;

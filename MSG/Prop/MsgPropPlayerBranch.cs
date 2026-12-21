@@ -7,6 +7,7 @@ using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropPlayerBranch : MsgPropBranching
     {
         public byte PlayerID;

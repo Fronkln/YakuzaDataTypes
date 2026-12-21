@@ -3,6 +3,7 @@ using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropDialogueSettings : MsgProp
     {
         public short Unk1;

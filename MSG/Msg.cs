@@ -23,19 +23,101 @@ namespace YakuzaDataTypes.MSG
 
         public static ushort GetIDForPropType(string propName, Game game)
         {
-            Type propEnumType = null;
-
-            if (game == Game.Y0)
-                propEnumType = typeof(MsgPropTypeY0);
-            else if (game == Game.Y5)
-                propEnumType = typeof(MsgPropTypeY5);
-            else
-                propEnumType = typeof(MsgPropTypeUnknown);
-
-
-            return Convert.ToUInt16(Enum.Parse(propEnumType, propName));
+            return Convert.ToUInt16(Enum.Parse(GetPropertyEnum(game), propName));
         }
 
+
+        private static Type GetPropertyEnum(Game game)
+        {
+            if (game == Game.Y0 || game == Game.YK1 || game == Game.Ishin)
+                return typeof(MsgPropTypeY0);
+            if (game == Game.Y5)
+                return typeof(MsgPropTypeY5);
+            return typeof(MsgPropTypeUnknown);
+        }
+
+        private static string GetPropertyName(ushort type, Game game)
+        {
+            Type enumType = GetPropertyEnum(game);
+            return Enum.GetName(enumType, enumType == typeof(MsgPropTypeUnknown) ? (object)(int)type : (short)type);
+        }
+
+        internal static MsgProp CreateProperty(ushort type, Game game)
+        {
+            return CreateProperty(GetPropertyName(type, game));
+        }
+
+        private static MsgProp CreateProperty(string name)
+        {
+            switch (name)
+            {
+                case "Start":
+                    return new MsgPropStart();
+                case "DialogueSettings":
+                    return new MsgPropDialogueSettings();
+                case "Choice":
+                    return new MsgPropChoice();
+                case "ScenarioBranching":
+                    return new MsgPropScenarioBranching();
+                case "ChoiceBranching":
+                    return new MsgPropBranching();
+                case "ChoiceBranching2":
+                    return new MsgPropBranching();
+                case "UnknownBranching":
+                    return new MsgPropBranching();
+                case "SpeechPause":
+                    return new MsgPropSpeechPause();
+                case "SetSpeaker":
+                    return new MsgPropSetSpeaker();
+                case "SetWindowType":
+                    return new MsgPropSetWindowType();
+                case "SpecialCommand":
+                    return new MsgPropSpecialCommand();
+                case "PlayHAct":
+                    return new MsgPropPlayHAct();
+                case "UnknownPropWithString2":
+                    return new MsgPropUnknownPropWString2();
+                case "PlayActionSetAnimation":
+                    return new MsgPropPlayActionSetAnimation();
+                case "PlayAnimationLoop":
+                    return new MsgPropPlayAnimationLoop();
+                case "SetIdleAnimation":
+                    return new MsgPropSetIdleAnimation();
+                case "SetVisibility":
+                    return new MsgPropSetVisibility();
+                case "PlayAnimation":
+                case "PlayAnimationRelated":
+                    return new MsgPropPlayAnimation();
+                case "MoveToEntity":
+                    return new MsgPropMoveToEntity();
+                case "FaceEntity":
+                    return new MsgPropFaceEntity();
+                case "Reactor":
+                    return new MsgPropReactor();
+                case "FaceExpression":
+                    return new MsgPropFaceExpression();
+                case "CameraParam":
+                    return new MsgPropCameraParam();
+                case "TeleportToEntity":
+                    return new MsgPropTeleportToEntity();
+                case "TeleportToMsgCoordinate":
+                    return new MsgPropTeleportToCoordinate();
+                case "ScreenFadeIn":
+                    return new MsgPropScreenFadeIn();
+                case "ScreenFadeOut":
+                    return new MsgPropScreenFadeOut();
+                case "PlayBgm":
+                    return new MsgPropPlayBGM();
+                case "TalkVoice":
+                    return new MsgPropTalkVoice();
+                case "PlayDialogueSound":
+                    return new MsgPropPlayDialogueSound();
+                case "CharacterSpeech":
+                    return new MsgPropCharacterSpeech();
+                default:
+                    return new MsgProp();
+            }
+        }
 
         public static Msg Read(string path, Game game)
         {
@@ -105,15 +187,6 @@ namespace YakuzaDataTypes.MSG
                         if (strLen != 0)
                             reader.Stream.RunInPosition(delegate { mEvent.Value = reader.ReadString(); }, strOffset, SeekMode.Start);
 
-                        Type propEnumType = null;
-
-                        if (game == Game.Y0)
-                            propEnumType = typeof(MsgPropTypeY0);
-                        else if (game == Game.Y5)
-                            propEnumType = typeof(MsgPropTypeY5);
-                        else
-                            propEnumType = typeof(MsgPropTypeUnknown);
-
                         if (propCount != 0)
                         {
                             reader.Stream.RunInPosition(delegate
@@ -124,111 +197,8 @@ namespace YakuzaDataTypes.MSG
 
                                     ushort type = reader.ReadUInt16();
  
-                                    MsgProp msgProp = null;
-
-                                    string name = Enum.GetName(propEnumType, type);
-
-                                    if(name != null)
-                                    {
-                                        switch (name)
-                                        {
-                                            case "Start":
-                                                msgProp = new MsgPropStart();
-                                                break;
-                                            case "DialogueSettings":
-                                                msgProp = new MsgPropDialogueSettings();
-                                                break;
-                                            case "Choice":
-                                                msgProp = new MsgPropChoice();
-                                                break;
-                                            case "ScenarioBranching":
-                                                msgProp = new MsgPropScenarioBranching();
-                                                break;
-                                            case "ChoiceBranching":
-                                                msgProp = new MsgPropBranching();
-                                                break;
-                                            case "ChoiceBranching2":
-                                                msgProp = new MsgPropBranching();
-                                                break;
-                                            case "UnknownBranching":
-                                                msgProp = new MsgPropBranching();
-                                                break;
-                                            case "SpeechPause":
-                                                msgProp = new MsgPropSpeechPause();
-                                                break;
-                                            case "SetSpeaker":
-                                                msgProp = new MsgPropSetSpeaker();
-                                                break;
-                                            case "SetWindowType":
-                                                msgProp = new MsgPropSetWindowType();
-                                                break;
-                                            case "SpecialCommand":
-                                                msgProp = new MsgPropSpecialCommand();
-                                                break;
-                                            case "PlayHAct":
-                                                msgProp = new MsgPropPlayHAct();
-                                                break;
-                                            case "UnknownPropWithString2":
-                                                msgProp = new MsgPropUnknownPropWString2();
-                                                break;
-                                            case "PlayActionSetAnimation":
-                                                msgProp = new MsgPropPlayActionSetAnimation();
-                                                break;
-                                            case "PlayAnimationLoop":
-                                                msgProp = new MsgPropPlayAnimationLoop();
-                                                break;
-                                            case "SetIdleAnimation":
-                                                msgProp = new MsgPropSetIdleAnimation();
-                                                break;
-                                            case "SetVisibility":
-                                                msgProp = new MsgPropSetVisibility();
-                                                break;
-                                            case "PlayAnimation":
-                                            case "PlayAnimationRelated":
-                                                msgProp = new MsgPropPlayAnimation();
-                                                break;
-                                            case "MoveToEntity":
-                                                msgProp = new MsgPropMoveToEntity();
-                                                break;
-                                            case "FaceEntity":
-                                                msgProp = new MsgPropFaceEntity();
-                                                break;
-                                            case "Reactor":
-                                                msgProp = new MsgPropReactor();
-                                                break;
-                                            case "FaceExpression":
-                                                msgProp = new MsgPropFaceExpression();
-                                                break;
-                                            case "CameraParam":
-                                                msgProp = new MsgPropCameraParam();
-                                                break;
-                                            case "TeleportToEntity":
-                                                msgProp = new MsgPropTeleportToEntity();
-                                                break;
-                                            case "TeleportToMsgCoordinate":
-                                                msgProp = new MsgPropTeleportToCoordinate();
-                                                break;
-                                            case "ScreenFadeIn":
-                                                msgProp = new MsgPropScreenFadeIn();
-                                                break;
-                                            case "ScreenFadeOut":
-                                                msgProp = new MsgPropScreenFadeOut();
-                                                break;
-                                            case "PlayBgm":
-                                                msgProp = new MsgPropPlayBGM();
-                                                break;
-                                            case "PlayDialogueSound":
-                                                msgProp = new MsgPropPlayDialogueSound();
-                                                break;
-                                            case "CharacterSpeech":
-                                                msgProp = new MsgPropCharacterSpeech();
-                                                break;
-
-                                        }
-                                    }
-
-                                    if (msgProp == null)
-                                        msgProp = new MsgProp();
+                                    string name = GetPropertyName(type, game);
+                                    MsgProp msgProp = CreateProperty(name);
 
                                     msgProp.PropType = type;
 

@@ -9,6 +9,7 @@ namespace YakuzaDataTypes.MSG
 {
     //we dont know what it does but i included here because
     //to properly write msgs. we need to read all strings
+    [System.Serializable]
     public class MsgPropUnknownPropWString2 : MsgProp
     {
         public ushort Unk1;

@@ -2,6 +2,7 @@
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropSetVisibility : MsgProp
     {
         public ushort Invisible;

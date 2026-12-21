@@ -7,6 +7,7 @@ using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropScenarioBranching : MsgProp
     {
         public byte Unk1;

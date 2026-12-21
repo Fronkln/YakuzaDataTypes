@@ -2,6 +2,7 @@
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropTeleportToCoordinate : MsgProp
     {
         public int Unk1;

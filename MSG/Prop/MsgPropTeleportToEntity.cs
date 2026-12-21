@@ -4,6 +4,7 @@ using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgPropTeleportToEntity : MsgProp
     {
         public byte Unk1;

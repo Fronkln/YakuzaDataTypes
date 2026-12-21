@@ -7,6 +7,7 @@ using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
 {
+    [System.Serializable]
     public class MsgProp
     {
         public ushort PropType;
@@ -14,6 +15,11 @@ namespace YakuzaDataTypes.MSG
         public byte[] UnreadData = null;
 
         protected short[] m_writeStringIndices = new short[6];
+
+        internal void ResetWriteStringIndices()
+        {
+            m_writeStringIndices = new short[6];
+        }
 
         internal virtual void ReadData(DataReader reader, string[] stringTable, bool isOE)
         {

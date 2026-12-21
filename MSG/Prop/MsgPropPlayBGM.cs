@@ -8,6 +8,7 @@ using Yarhl.IO;
 namespace YakuzaDataTypes.MSG
 {
     //uid00xxxxxx\uid000301ca.msg y0  right after Bye! does it stop the soundtrack
+    [System.Serializable]
     public class MsgPropPlayBGM : MsgProp
     {
         public int Unk1;
