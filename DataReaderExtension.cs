@@ -1,6 +1,6 @@
 ﻿using Yarhl.IO;
 
-public static class DataReaderExtension
+internal static class DataReaderExtension
 {
     /// <summary>
     /// Simply push the reader stream forward by N bytes.

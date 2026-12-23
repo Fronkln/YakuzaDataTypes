@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Xml;
+using System.Xml.Linq;
 using Yarhl.IO;
 
 namespace YakuzaDataTypes.MSG
@@ -40,11 +41,6 @@ namespace YakuzaDataTypes.MSG
         {
             Type enumType = GetPropertyEnum(game);
             return Enum.GetName(enumType, enumType == typeof(MsgPropTypeUnknown) ? (object)(int)type : (short)type);
-        }
-
-        internal static MsgProp CreateProperty(ushort type, Game game)
-        {
-            return CreateProperty(GetPropertyName(type, game));
         }
 
         private static MsgProp CreateProperty(string name)
@@ -89,13 +85,17 @@ namespace YakuzaDataTypes.MSG
                 case "PlayAnimationRelated":
                     return new MsgPropPlayAnimation();
                 case "MoveToEntity":
-                    return new MsgPropMoveToEntity();
+                    return new MsgPropMoveToEntityY0();
+                case "MoveSpeedOverride":
+                    return new MsgPropMoveSpeedOverride();
                 case "FaceEntity":
                     return new MsgPropFaceEntity();
                 case "Reactor":
                     return new MsgPropReactor();
                 case "FaceExpression":
                     return new MsgPropFaceExpression();
+                case "PropertyDelay":
+                    return new MsgPropPropertyDelay();
                 case "CameraParam":
                     return new MsgPropCameraParam();
                 case "TeleportToEntity":
@@ -117,6 +117,45 @@ namespace YakuzaDataTypes.MSG
                 default:
                     return new MsgProp();
             }
+        }
+
+        public static MsgProp ReadProperty(DataReader reader, Game game, string[] strings)
+        {
+            ushort type = reader.ReadUInt16();
+            string name = GetPropertyName(type, game);
+
+            MsgProp msgProp = CreateProperty(name);
+            msgProp.PropType = type;
+
+            long propDataEnd = reader.Stream.Position + 14;
+            msgProp.ReadData(reader, strings, game > Game.Y5);
+            long end = reader.Stream.Position;
+
+            if (end < propDataEnd)
+                msgProp.UnreadData = reader.ReadBytes((int)(propDataEnd - end));
+            else if (end > propDataEnd)
+                throw new Exception($"Property overread by {end - propDataEnd} bytes: " + name);
+
+            return msgProp;
+        }
+
+        public static void WritePropertyStrings(DataWriter writer, MsgProp property, StringTableIndexed table)
+        {
+            property.ResetWriteStringIndices();
+            property.WriteStrings(writer, table);
+        }
+
+        public static void WriteProperty(DataWriter writer, MsgProp property, Game game,
+            MsgGroup parentGroup = null, MsgEvent parentEvent = null)
+        {
+            long start = writer.Stream.Position;
+            writer.Write(property.PropType);
+            property.WriteData(parentGroup, parentEvent, writer, game > Game.Y5);
+            if (property.UnreadData != null)
+                writer.Write(property.UnreadData);
+
+            if (writer.Stream.Position - start != 16)
+                throw new InvalidDataException($"MSG property 0x{property.PropType:X4} must occupy 16 bytes.");
         }
 
         public static Msg Read(string path, Game game)
@@ -145,15 +184,9 @@ namespace YakuzaDataTypes.MSG
             int strCount = reader.ReadInt16();
             int strPointer = reader.ReadInt32();
 
-            int pointerUnkSector = reader.ReadInt32();
-
-
-            long headerEnd = reader.Stream.Position;
+            uint faceAnimationTablePtr = reader.ReadUInt32();
 
             string[] strings = StringTable.Read(reader, strPointer, strCount);
-
-            reader.Stream.Seek(pointerUnkSector, SeekMode.Start);
-            msg.UnkSection = reader.ReadBytes((int)(reader.Stream.Length - reader.Stream.Position));
 
             reader.Stream.Seek(groupsPtr);
 
@@ -194,25 +227,7 @@ namespace YakuzaDataTypes.MSG
 
                                 for (int j = 0; j < propCount; j++)
                                 {
-
-                                    ushort type = reader.ReadUInt16();
- 
-                                    string name = GetPropertyName(type, game);
-                                    MsgProp msgProp = CreateProperty(name);
-
-                                    msgProp.PropType = type;
-
-                                    long propDataEnd = reader.Stream.Position + 14;
-                                    msgProp.ReadData(reader, strings, game > Game.Y5);
-                                    long end = reader.Stream.Position;
-
-
-
-                                    if (end < propDataEnd)
-                                        msgProp.UnreadData = reader.ReadBytes((int)(propDataEnd - end));
-                                    else if (end > propDataEnd)
-                                        throw new Exception($"Property overread by {end - propDataEnd} bytes: " + name);
-
+                                    MsgProp msgProp = ReadProperty(reader, game, strings);
                                     mEvent.Properties.Add(msgProp);
 
                                 }
@@ -227,6 +242,7 @@ namespace YakuzaDataTypes.MSG
             }
             
 
+            msg.ReadFaceAnimations(reader, faceAnimationTablePtr);
             reader.Stream.Seek(unk1Ptr);
 
             for (int i = 0; i < unk1Count; i++)
@@ -251,6 +267,56 @@ namespace YakuzaDataTypes.MSG
             return msg;
         }
         
+
+        private void ReadFaceAnimations(DataReader reader, uint sectionOffset)
+        {
+            long fileEnd = reader.Stream.Length;
+            
+            if (sectionOffset < 24 || sectionOffset >= fileEnd)
+                return;
+
+            reader.Stream.Position = sectionOffset;
+            uint groupCount = reader.ReadUInt32();
+            long sectionEnd = (long)sectionOffset + reader.ReadUInt32();
+            long groupDirectory = (long)sectionOffset + headerSize;
+            long groupDirectoryEnd = groupDirectory + 4L * groupCount;
+            
+            if (sectionEnd > fileEnd || groupDirectoryEnd > sectionEnd)
+                return;
+
+            for (int groupIndex = 0; groupIndex < Groups.Count && groupIndex < groupCount; groupIndex++)
+            {
+                reader.Stream.Position = groupDirectory + 4L * groupIndex;
+               
+                long groupStart = (long)sectionOffset + reader.ReadUInt32();
+                
+                if (groupStart < groupDirectoryEnd || groupStart + headerSize > sectionEnd)
+                    continue;
+
+                reader.Stream.Position = groupStart;
+                
+                uint pageCount = reader.ReadUInt32();
+                long pageDirectory = groupStart + headerSize;
+                long pageDirectoryEnd = pageDirectory + 4L * pageCount;
+                
+                if (pageDirectoryEnd > sectionEnd)
+                    continue;
+
+                List<MsgEvent> events = Groups[groupIndex].Events;
+                
+                for (int pageIndex = 0; pageIndex < events.Count && pageIndex < pageCount; pageIndex++)
+                {
+                    reader.Stream.Position = pageDirectory + 4L * pageIndex;
+                    long pageStart = (long)sectionOffset + reader.ReadUInt32();
+                    
+                    if (pageStart < pageDirectoryEnd || pageStart + headerSize > sectionEnd)
+                        continue;
+
+                    reader.Stream.Position = pageStart;
+                    events[pageIndex].FaceAnimation = MsgFaceAnimationChunk.Read(reader, sectionEnd);
+                }
+            }
+        }
 
         public static void Write(Msg msg, string filePath)
         {
@@ -346,7 +412,7 @@ namespace YakuzaDataTypes.MSG
                     foreach (var prop in mevent.Properties)
                     {
                         propGroupParents[prop] = group;
-                        prop.WriteStrings(writer, indexedTable);
+                        WritePropertyStrings(writer, prop, indexedTable);
                     }
                 }
             }
@@ -364,11 +430,7 @@ namespace YakuzaDataTypes.MSG
 
                 foreach (var prop in kv.Key.Properties)
                 {
-                    writer.Write(prop.PropType);
-                    prop.WriteData(propGroupParents[prop], kv.Key, writer, msg.Game > Game.Y5);
-
-                    if (prop.UnreadData != null)
-                        writer.Write(prop.UnreadData);
+                    WriteProperty(writer, prop, msg.Game, propGroupParents[prop], kv.Key);
                 }
             }
 

@@ -12,7 +12,7 @@ namespace YakuzaDataTypes.MSG
     {
         public byte Unk1;
         public byte Unk2;
-        private byte m_branchEventID; //only used while reading
+        public byte BranchEventIndex;
 
         public MsgEvent BranchingEvent;
 
@@ -20,7 +20,7 @@ namespace YakuzaDataTypes.MSG
         {
             Unk1 = reader.ReadByte();
             Unk2 = reader.ReadByte();
-            m_branchEventID = reader.ReadByte();
+            BranchEventIndex = reader.ReadByte();
         }
 
         internal override void PostRead(MsgGroup parentGroup, MsgEvent parentEvent)
@@ -29,7 +29,7 @@ namespace YakuzaDataTypes.MSG
 
             try
             {
-                BranchingEvent = parentGroup.Events[m_branchEventID];
+                BranchingEvent = parentGroup.Events[BranchEventIndex];
             }
             catch
             {
@@ -41,7 +41,9 @@ namespace YakuzaDataTypes.MSG
         {
             writer.Write(Unk1);
             writer.Write(Unk2);
-            byte parentIdx = (byte)parentGroup.Events.IndexOf(BranchingEvent);
+            byte parentIdx = parentGroup == null
+                ? BranchEventIndex
+                : (byte)parentGroup.Events.IndexOf(BranchingEvent);
             writer.Write(parentIdx);
         }
     }

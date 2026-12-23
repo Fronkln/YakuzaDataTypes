@@ -14,6 +14,8 @@
         SpecialCommand = 0x301,
         PlayActionSetAnimation = 0x309,
         PlayAnimationRelated = 0x30A,
+        MoveToEntity = 0x30E,
+        MoveSpeedOverride = 0x30F,
         SetVisibility = 0x311,
         PlayAnimation = 0x313,
         SetIdleAnimation = 0x314,
@@ -21,11 +23,14 @@
         FaceEntity = 0x316,
         FaceExpression = 0x318,
         Reactor = 0x31A,
+        PropertyDelay = 0x31D,
+        CameraShake = 0x321,
         MoneyChange = 0x328,
         TalkVoice = 0x332,
         PlayBgm = 0x333,
         PlayDialogueSound = 0x335,
         SetTalkCameraType = 0x31E,
         CameraParam = 0x31F,
+
     }
 }

@@ -105,13 +105,13 @@
     <Compile Include="Extensions.cs" />
     <Compile Include="MSG\Msg.cs" />
     <Compile Include="MSG\MsgEvent.cs" />
+    <Compile Include="MSG\MsgFaceAnimationChunk.cs" />
     <Compile Include="MSG\MsgGroup.cs" />
     <Compile Include="MSG\OOE\MsgEventOOE.cs" />
     <Compile Include="MSG\OOE\MsgGroupOOE.cs" />
     <Compile Include="MSG\OOE\MsgOOE.cs" />
     <Compile Include="MSG\MsgPositionData.cs" />
     <Compile Include="MSG\MsgProp.cs" />
-    <Compile Include="MSG\PacMsgPropertyCodec.cs" />
     <Compile Include="MSG\MsgPropTypeUnknown.cs" />
     <Compile Include="MSG\MsgPropTypeY0.cs" />
     <Compile Include="MSG\MsgPropTypeY5.cs" />
@@ -134,6 +134,8 @@
     <Compile Include="MSG\Prop\MsgPropFaceEntity.cs" />
     <Compile Include="MSG\Prop\MsgPropFaceExpression.cs" />
     <Compile Include="MSG\Prop\MsgPropMoveToEntity.cs" />
+    <Compile Include="MSG\Prop\MsgPropMoveToEntityY0.cs" />
+    <Compile Include="MSG\Prop\MsgPropMoveSpeedOverride.cs" />
     <Compile Include="MSG\Prop\MsgPropPlayActionSetAnimation.cs" />
     <Compile Include="MSG\Prop\MsgPropPlayAnimation.cs" />
     <Compile Include="MSG\Prop\MsgPropPlayAnimationLoop.cs" />
@@ -148,6 +150,7 @@
     <Compile Include="MSG\Prop\MsgPropSetSpeaker.cs" />
     <Compile Include="MSG\Prop\MsgPropSetVisibility.cs" />
     <Compile Include="MSG\Prop\MsgPropSetWindowType.cs" />
+    <Compile Include="MSG\Prop\MsgPropPropertyDelay.cs" />
     <Compile Include="MSG\Prop\MsgPropSpeechPause.cs" />
     <Compile Include="MSG\Prop\MsgPropStart.cs" />
     <Compile Include="MSG\Prop\MsgPropTeleportToCoordinate.cs" />

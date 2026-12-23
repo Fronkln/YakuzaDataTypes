@@ -16,20 +16,23 @@ namespace YakuzaDataTypes.MSG
         {
             Unk1 = reader.ReadByte();
             PlayerID = reader.ReadByte();
-            m_branchEventID = reader.ReadByte();
+            BranchEventIndex = reader.ReadByte();
         }
 
         internal override void PostRead(MsgGroup parentGroup, MsgEvent parentEvent)
         {
             base.PostRead(parentGroup, parentEvent);
 
-            BranchingEvent = parentGroup.Events[m_branchEventID];
+            BranchingEvent = parentGroup.Events[BranchEventIndex];
         }
 
         internal override void WriteData(MsgGroup parentGroup, MsgEvent parentEvent, DataWriter writer, bool isOE)
         {
             writer.Write(Unk1);
-            byte parentIdx = (byte)parentGroup.Events.IndexOf(BranchingEvent);
+            writer.Write(PlayerID);
+            byte parentIdx = parentGroup == null
+                ? BranchEventIndex
+                : (byte)parentGroup.Events.IndexOf(BranchingEvent);
             writer.Write(parentIdx);
         }
     }
